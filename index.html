@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regex Replace — Find & Replace with Regular Expressions</title>
+<meta name="description" content="Find and replace with regex. Live preview, match highlighting, backreferences, 8 presets.">
+<meta property="og:title" content="Regex Replace — Find & Replace with Regular Expressions">
+<meta property="og:description" content="Find and replace with regex. Live preview, match highlighting, backreferences, 8 presets.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yurukusa.github.io/regex-replace/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Regex Replace — Find & Replace with Regular Expressions">
+<meta name="twitter:description" content="Find and replace with regex. Live preview, match highlighting, backreferences, 8 presets.">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--accent:#58a6ff;--green:#3fb950;--red:#f85149;--yellow:#d29922}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+.container{max-width:960px;width:100%;margin:0 auto;padding:24px 16px;flex:1}
+h1{font-size:1.5rem;font-weight:600;margin-bottom:4px}
+.subtitle{color:var(--text2);font-size:.875rem;margin-bottom:24px}
+
+label{display:block;font-size:.8125rem;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+
+textarea,input[type="text"]{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.875rem;outline:none;transition:border-color .15s}
+textarea:focus,input[type="text"]:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:120px}
+
+.input-area{margin-bottom:16px;position:relative}
+.input-area textarea{min-height:180px}
+
+/* Highlight overlay for input matches */
+.highlight-wrap{position:relative}
+.highlight-backdrop{position:absolute;top:0;left:0;right:0;bottom:0;padding:10px 12px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.875rem;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;overflow:auto;pointer-events:none;border-radius:6px;border:1px solid transparent;color:transparent}
+.highlight-backdrop mark{background:rgba(210,153,34,.35);color:transparent;border-radius:2px}
+.highlight-wrap textarea{background:transparent;position:relative;z-index:1}
+.highlight-bg{background:var(--surface)}
+
+.pattern-row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.pattern-row .field{flex:1;min-width:200px}
+.pattern-row input{width:100%}
+
+.flags{display:flex;gap:8px;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap}
+.flag-btn{background:var(--surface);border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:6px 14px;cursor:pointer;font-family:monospace;font-size:.875rem;transition:all .15s;user-select:none}
+.flag-btn:hover{border-color:var(--text2)}
+.flag-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.stats{display:flex;gap:16px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.match-count{font-size:.875rem;color:var(--text2)}
+.match-count span{color:var(--accent);font-weight:600}
+.error-msg{font-size:.875rem;color:var(--red);background:rgba(248,81,73,.1);padding:6px 12px;border-radius:6px;border:1px solid rgba(248,81,73,.3)}
+
+.output-area{margin-bottom:16px;position:relative}
+.output-area textarea{min-height:180px}
+
+/* Diff overlay for output */
+.diff-backdrop mark{background:rgba(63,185,80,.3);color:transparent;border-radius:2px}
+
+.btn{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:8px 20px;font-size:.875rem;font-weight:600;cursor:pointer;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn-row{display:flex;gap:8px;margin-bottom:24px}
+
+.presets{margin-bottom:24px}
+.presets h2{font-size:.9375rem;font-weight:600;margin-bottom:10px}
+.preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.preset-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:8px 12px;cursor:pointer;font-size:.8125rem;text-align:left;transition:border-color .15s}
+.preset-btn:hover{border-color:var(--accent)}
+.preset-btn .preset-name{font-weight:600;margin-bottom:2px}
+.preset-btn .preset-detail{color:var(--text2);font-family:monospace;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.reference{margin-bottom:24px}
+.reference h2{font-size:.9375rem;font-weight:600;margin-bottom:10px}
+.ref-table{width:100%;border-collapse:collapse;font-size:.8125rem}
+.ref-table th,.ref-table td{text-align:left;padding:6px 12px;border-bottom:1px solid var(--border)}
+.ref-table th{color:var(--text2);font-weight:600}
+.ref-table td:first-child{font-family:monospace;color:var(--accent);white-space:nowrap}
+
+footer{text-align:center;padding:16px;font-size:.8125rem;color:var(--text2);border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Regex Replace</h1>
+  <p class="subtitle">Find and replace with regular expressions. Live preview with match highlighting.</p>
+
+  <div class="input-area">
+    <label for="source">Source Text</label>
+    <div class="highlight-wrap">
+      <div class="highlight-backdrop highlight-bg" id="inputBackdrop"></div>
+      <textarea id="source" placeholder="Paste your text here..." spellcheck="false"></textarea>
+    </div>
+  </div>
+
+  <div class="pattern-row">
+    <div class="field">
+      <label for="pattern">Pattern</label>
+      <input type="text" id="pattern" placeholder="e.g. (\w+)@(\w+)\.(\w+)" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="replacement">Replacement</label>
+      <input type="text" id="replacement" placeholder="e.g. $1 [at] $2.$3" spellcheck="false">
+    </div>
+  </div>
+
+  <div>
+    <label>Flags</label>
+    <div class="flags">
+      <button class="flag-btn active" data-flag="g" title="Global — match all occurrences">g</button>
+      <button class="flag-btn" data-flag="i" title="Case-insensitive">i</button>
+      <button class="flag-btn" data-flag="m" title="Multiline — ^ and $ match line boundaries">m</button>
+      <button class="flag-btn" data-flag="s" title="DotAll — . matches newlines">s</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats">
+    <div class="match-count" id="matchCount"></div>
+  </div>
+
+  <div class="output-area">
+    <label for="output">Result</label>
+    <div class="highlight-wrap">
+      <div class="highlight-backdrop highlight-bg" id="outputBackdrop"></div>
+      <textarea id="output" readonly placeholder="Result appears here..." spellcheck="false"></textarea>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn" id="copyBtn">Copy Result</button>
+  </div>
+
+  <div class="presets">
+    <h2>Presets</h2>
+    <div class="preset-grid" id="presetGrid"></div>
+  </div>
+
+  <div class="reference">
+    <h2>Replacement Syntax Reference</h2>
+    <table class="ref-table">
+      <thead><tr><th>Token</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>$1, $2, ...</td><td>Captured group by number</td></tr>
+        <tr><td>$&amp;</td><td>Entire matched substring</td></tr>
+        <tr><td>$`</td><td>Text before the match</td></tr>
+        <tr><td>$'</td><td>Text after the match</td></tr>
+        <tr><td>$$</td><td>Literal dollar sign</td></tr>
+        <tr><td>$&lt;name&gt;</td><td>Named capture group</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<footer>
+  <a href="https://yurukusa.github.io/dev-toolkit/">Dev Toolkit</a> — 70+ free browser-based developer tools
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const sourceEl = $('#source');
+const patternEl = $('#pattern');
+const replacementEl = $('#replacement');
+const outputEl = $('#output');
+const matchCountEl = $('#matchCount');
+const statsEl = $('#stats');
+const inputBackdrop = $('#inputBackdrop');
+const outputBackdrop = $('#outputBackdrop');
+const copyBtn = $('#copyBtn');
+
+const flags = { g: true, i: false, m: false, s: false };
+
+const presets = [
+  { name: 'Remove HTML tags', pattern: '<[^>]+>', replacement: '', flags: 'g' },
+  { name: 'Extract emails', pattern: '[\\w.+-]+@[\\w-]+\\.[\\w.]+', replacement: '$&\\n', flags: 'g' },
+  { name: 'camelCase → snake_case', pattern: '([a-z])([A-Z])', replacement: '$1_$2', flags: 'g', note: 'then lowercase' },
+  { name: 'Remove duplicate lines', pattern: '^(.+)$(?=.*^\\1$)', replacement: '', flags: 'gm' },
+  { name: 'Add line numbers', pattern: '^(.*)$', replacement: '$&', flags: 'gm', special: 'linenumber' },
+  { name: 'Trim whitespace', pattern: '^\\s+|\\s+$', replacement: '', flags: 'gm' },
+  { name: 'Wrap in quotes', pattern: '^(.+)$', replacement: '"$1"', flags: 'gm' },
+  { name: 'ISO date reformat', pattern: '(\\d{4})-(\\d{2})-(\\d{2})', replacement: '$3/$2/$1', flags: 'g' },
+];
+
+// Render presets
+const presetGrid = $('#presetGrid');
+presets.forEach((p, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'preset-btn';
+  btn.innerHTML = `<div class="preset-name">${p.name}</div><div class="preset-detail">${escHtml(p.pattern)} → ${escHtml(p.replacement || '(empty)')}</div>`;
+  btn.addEventListener('click', () => applyPreset(p));
+  presetGrid.appendChild(btn);
+});
+
+function applyPreset(p) {
+  patternEl.value = p.pattern;
+  replacementEl.value = p.replacement;
+  // Reset flags then apply preset flags
+  for (const f in flags) flags[f] = false;
+  for (const c of (p.flags || '')) flags[c] = true;
+  updateFlagButtons();
+  update();
+}
+
+function updateFlagButtons() {
+  document.querySelectorAll('.flag-btn').forEach(btn => {
+    btn.classList.toggle('active', flags[btn.dataset.flag]);
+  });
+}
+
+// Flag toggles
+document.querySelectorAll('.flag-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    flags[btn.dataset.flag] = !flags[btn.dataset.flag];
+    btn.classList.toggle('active');
+    update();
+  });
+});
+
+function getFlags() {
+  return Object.entries(flags).filter(([,v]) => v).map(([k]) => k).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function escRegexHighlight(s) {
+  // Escape HTML but preserve structure for overlay
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function update() {
+  const source = sourceEl.value;
+  const patternStr = patternEl.value;
+  const replacement = replacementEl.value;
+
+  // Clear error
+  const existingErr = statsEl.querySelector('.error-msg');
+  if (existingErr) existingErr.remove();
+
+  if (!patternStr) {
+    outputEl.value = source;
+    matchCountEl.innerHTML = '';
+    inputBackdrop.innerHTML = escRegexHighlight(source);
+    outputBackdrop.innerHTML = escRegexHighlight(source);
+    return;
+  }
+
+  let regex;
+  try {
+    regex = new RegExp(patternStr, getFlags());
+  } catch (e) {
+    matchCountEl.innerHTML = '';
+    const errDiv = document.createElement('div');
+    errDiv.className = 'error-msg';
+    errDiv.textContent = e.message;
+    statsEl.appendChild(errDiv);
+    outputEl.value = source;
+    inputBackdrop.innerHTML = escRegexHighlight(source);
+    outputBackdrop.innerHTML = escRegexHighlight(source);
+    return;
+  }
+
+  // Count matches
+  const countRegex = new RegExp(patternStr, getFlags().includes('g') ? getFlags() : getFlags() + 'g');
+  const matches = source.match(countRegex);
+  const count = matches ? matches.length : 0;
+  matchCountEl.innerHTML = `<span>${count}</span> match${count !== 1 ? 'es' : ''} found`;
+
+  // Build input highlights (yellow for matches)
+  let inputHtml = '';
+  let lastIndex = 0;
+  const hlRegex = new RegExp(patternStr, getFlags().includes('g') ? getFlags() : getFlags() + 'g');
+  let m;
+  // Guard against zero-length infinite loops
+  let safety = 0;
+  while ((m = hlRegex.exec(source)) !== null && safety < 100000) {
+    safety++;
+    inputHtml += escRegexHighlight(source.slice(lastIndex, m.index));
+    inputHtml += '<mark>' + escRegexHighlight(m[0]) + '</mark>';
+    lastIndex = hlRegex.lastIndex;
+    if (m[0].length === 0) { hlRegex.lastIndex++; }
+  }
+  inputHtml += escRegexHighlight(source.slice(lastIndex));
+  inputBackdrop.innerHTML = inputHtml;
+
+  // Perform replacement and build diff highlights
+  let result;
+  let outputHtml = '';
+
+  // Track replacements for diff highlighting
+  const pieces = [];
+  let rLastIndex = 0;
+  const rRegex = new RegExp(patternStr, getFlags().includes('g') ? getFlags() : getFlags() + 'g');
+  let rm;
+  let rSafety = 0;
+  while ((rm = rRegex.exec(source)) !== null && rSafety < 100000) {
+    rSafety++;
+    // Text before match (unchanged)
+    pieces.push({ type: 'same', text: source.slice(rLastIndex, rm.index) });
+    // The replacement text
+    const replaced = rm[0].replace(new RegExp(patternStr, getFlags().replace('g', '')), replacement);
+    if (replaced !== rm[0]) {
+      pieces.push({ type: 'changed', text: replaced });
+    } else {
+      pieces.push({ type: 'same', text: replaced });
+    }
+    rLastIndex = rRegex.lastIndex;
+    if (rm[0].length === 0) { rRegex.lastIndex++; }
+    if (!flags.g) break;
+  }
+  pieces.push({ type: 'same', text: source.slice(rLastIndex) });
+
+  result = pieces.map(p => p.text).join('');
+  outputHtml = pieces.map(p => {
+    const esc = escRegexHighlight(p.text);
+    return p.type === 'changed' ? '<mark>' + esc + '</mark>' : esc;
+  }).join('');
+
+  outputEl.value = result;
+  outputBackdrop.innerHTML = outputHtml;
+
+  syncScroll(sourceEl, inputBackdrop);
+  syncScroll(outputEl, outputBackdrop);
+}
+
+function syncScroll(textarea, backdrop) {
+  backdrop.scrollTop = textarea.scrollTop;
+  backdrop.scrollLeft = textarea.scrollLeft;
+}
+
+sourceEl.addEventListener('input', update);
+patternEl.addEventListener('input', update);
+replacementEl.addEventListener('input', update);
+
+sourceEl.addEventListener('scroll', () => syncScroll(sourceEl, inputBackdrop));
+outputEl.addEventListener('scroll', () => syncScroll(outputEl, outputBackdrop));
+
+copyBtn.addEventListener('click', () => {
+  navigator.clipboard.writeText(outputEl.value).then(() => {
+    copyBtn.textContent = 'Copied!';
+    setTimeout(() => { copyBtn.textContent = 'Copy Result'; }, 1500);
+  });
+});
+
+// Initialize
+update();
+</script>
+</body>
+</html>
